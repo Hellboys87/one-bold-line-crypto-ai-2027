@@ -12,6 +12,10 @@
 // stablecoins at scale or they do not, and either agent-controlled wallets
 // outnumber human-controlled active wallets on-chain or they do not. No
 // wiggle room, no vibes: three numbers, one date, pass or fail.
+//
+// Checkability guard: a bold prediction must carry at least one concrete
+// number or date, so validate() rejects any line with no digit at all —
+// a line without a single figure cannot be scored pass/fail in 2027.
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -33,6 +37,11 @@ function validate(line: string): void {
   }
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
+  }
+  // Checkability guard: without at least one digit there is no concrete
+  // number or date to verify against, so the prediction is unscoreable.
+  if (!/\d/.test(line)) {
+    throw new Error("entry must contain at least one number or date to be checkable");
   }
   if (/https?:\/\//i.test(line) || /www\./i.test(line)) {
     throw new Error("entry must not contain links");
